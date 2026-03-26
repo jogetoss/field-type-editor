@@ -1,0 +1,594 @@
+#fte-hover-dd {
+    position: fixed;
+    z-index: 99999;
+    min-width: 220px;
+    max-width: 360px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+    font-size: 12px;
+    overflow: hidden;
+}
+
+.fte-hover-dd-inner {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.fte-hover-dd-title {
+    padding: 7px 12px;
+    font-weight: 600;
+    font-size: 11px;
+    color: #555;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e8e8e8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.fte-hover-dd-title i {
+    margin-right: 5px;
+}
+
+.fte-hover-dd-row {
+    padding: 5px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fte-hover-dd-row:last-child {
+    border-bottom: none;
+}
+
+.fte-hover-dd-app {
+    font-size: 11px;
+    color: #888;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.fte-hover-dd-form {
+    color: #222;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fte-hover-dd-sample {
+    font-family: monospace;
+    color: #333;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fte-hover-dd-loading,
+.fte-hover-dd-empty {
+    color: #999;
+    font-style: italic;
+    display: block;
+}
+
+#fieldTypeEditorPanel {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.fte-header {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px 10px;
+    border-bottom: 1px solid #e0e0e0;
+    flex-shrink: 0;
+}
+
+.fte-header-main h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.fte-header-main .fte-table-name {
+    font-size: 12px;
+    color: #666;
+    font-weight: 400;
+    margin-left: 8px;
+}
+
+/* Row size bar inside header */
+.fte-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.fte-rs-bar-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #888;
+    white-space: nowrap;
+}
+
+.fte-rs-bar-val {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+}
+
+.fte-rs-ok    { color: #2e7d32; }
+.fte-rs-warning { color: #e65100; }
+.fte-rs-danger  { color: #c62828; }
+
+.fte-body {
+    overflow-y: auto;
+    padding: 0;
+    flex: 1;
+}
+
+.fte-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.fte-table thead th {
+    position: sticky;
+    top: 0;
+    background: #f8f9fa;
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #666;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.fte-th-no { text-align: right !important; width: 40px; }
+.fte-th-right { text-align: right !important; }
+.fte-th-center { text-align: center !important; }
+
+.fte-table tbody td {
+    padding: 8px 16px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.fte-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.fte-table tbody tr.fte-system-row {
+    color: #999;
+    background: #fafafa;
+}
+
+.fte-system-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #e9ecef;
+    color: #6c757d;
+    font-weight: normal;
+    vertical-align: middle;
+    margin-left: 4px;
+}
+
+.fte-col-readonly {
+    color: #bbb;
+}
+
+.fte-table tbody tr.fte-changed {
+    background: #fff8e1;
+}
+
+.fte-table tbody tr.fte-drop-row {
+    background: #ffebee;
+}
+
+.fte-col-no {
+    text-align: right;
+    font-size: 11px;
+    color: #bbb;
+    width: 40px;
+    padding-right: 8px !important;
+}
+
+.fte-col-name {
+    font-family: monospace;
+    font-size: 13px;
+}
+
+.fte-col-current {
+    color: #666;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.fte-col-bytes {
+    text-align: right;
+    font-family: monospace;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.fte-td-right  { text-align: right; }
+.fte-td-center { text-align: center; }
+
+.fte-col-na {
+    color: #ccc;
+}
+
+.fte-indexed-icon {
+    color: #f57c00;
+}
+
+.fte-type-select {
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: monospace;
+    background: #fff;
+    min-width: 160px;
+}
+
+.fte-type-select:disabled {
+    background: #f5f5f5;
+    color: #999;
+    border-color: #e0e0e0;
+}
+
+.fte-type-select.fte-modified {
+    border-color: #f57c00;
+    background: #fff8e1;
+}
+
+.fte-type-select.fte-drop-selected {
+    border-color: #d32f2f;
+    background: #ffebee;
+    color: #d32f2f;
+    font-weight: bold;
+}
+
+.fte-drop-option {
+    color: #d32f2f;
+    font-weight: bold;
+}
+
+.fte-confirm-drop {
+    color: #d32f2f;
+}
+
+.fte-used-in-tag {
+    display: inline-block;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: #388e3c;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.fte-used-in-tag:hover {
+    text-decoration: underline;
+}
+
+.fte-used-more {
+    font-size: 10px;
+    color: #888;
+    font-weight: normal;
+}
+
+.fte-orphaned-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+    cursor: default;
+}
+
+.fte-orphaned-tag.fte-orphaned-has-data {
+    background: #ffebee;
+    color: #c62828;
+    border-color: #ef9a9a;
+    cursor: pointer;
+}
+
+.fte-orphaned-tag.fte-orphaned-has-data:hover {
+    text-decoration: underline;
+}
+
+.fte-orphaned-tag.fte-orphaned-empty {
+    background: #f1f8e9;
+    color: #558b2f;
+    border-color: #aed581;
+}
+
+.fte-orphaned-data-flag {
+    font-weight: normal;
+    opacity: 0.85;
+}
+
+.fte-th-status {
+    white-space: nowrap;
+}
+
+.fte-used-summary {
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #e65100;
+    background: #fff8f0;
+    border-top: 1px solid #ffe0b2;
+}
+
+.fte-used-summary i {
+    margin-right: 4px;
+}
+
+.fte-footer .fte-select-orphaned-btn {
+    padding: 6px 14px;
+    border: 1px solid #e65100;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.fte-footer .fte-select-orphaned-btn:hover {
+    background: #ffe0b2;
+}
+
+.fte-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid #e0e0e0;
+    background: #f8f9fa;
+}
+
+.fte-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fte-footer .fte-status {
+    font-size: 12px;
+    color: #666;
+}
+
+.fte-footer .fte-apply-btn {
+    padding: 6px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #f57c00;
+    color: #fff;
+}
+
+.fte-footer .fte-apply-btn:hover {
+    background: #e65100;
+}
+
+.fte-footer .fte-apply-btn:disabled {
+    background: #ccc;
+    cursor: default;
+}
+
+.fte-loading {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.fte-loading i {
+    font-size: 24px;
+}
+
+.fte-error {
+    text-align: center;
+    padding: 40px;
+    color: #d32f2f;
+}
+
+/* Progress bars */
+.fte-rs-bar-track {
+    flex: 1;
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.fte-rs-bar-track-sm {
+    flex: none;
+    width: 100%;
+    height: 4px;
+    margin-top: 4px;
+}
+
+.fte-rs-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.fte-bar-ok      { background: #43a047; }
+.fte-bar-warning { background: #fb8c00; }
+.fte-bar-danger  { background: #e53935; }
+
+/* Off-page badge */
+.fte-rs-offpage-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #5c6bc0;
+    background: #e8eaf6;
+    border-radius: 3px;
+    padding: 1px 5px;
+    vertical-align: middle;
+    text-transform: uppercase;
+}
+
+/* Index section */
+.fte-rs-index-section {
+    padding: 14px 20px 4px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.fte-rs-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.fte-rs-section-title i {
+    margin-right: 4px;
+}
+
+.fte-rs-index-item {
+    margin-bottom: 12px;
+}
+
+.fte-rs-index-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.fte-rs-index-name {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fte-rs-index-type {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    background: #78909c;
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.fte-rs-index-cols {
+    font-family: monospace;
+    font-size: 12px;
+    color: #555;
+    flex: 1;
+}
+
+.fte-rs-index-bytes {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+    margin-left: auto;
+}
+
+/* Footnote */
+.fte-rs-footnote {
+    padding: 10px 20px 14px;
+    font-size: 11px;
+    color: #aaa;
+    line-height: 1.5;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* Confirmation dialog */
+.fte-confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fte-confirm-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.fte-confirm-box h4 {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+.fte-confirm-changes {
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-family: monospace;
+    max-height: 200px;
+    overflow-y: auto;
+    text-align: left;
+}
+
+.fte-confirm-changes div {
+    padding: 3px 0;
+}
+
+.fte-confirm-warning {
+    color: #d32f2f;
+    font-size: 12px;
+    margin-bottom: 16px;
+}
+
+.fte-confirm-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.fte-confirm-buttons button {
+    padding: 6px 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    background: #fff;
+}
+
+.fte-confirm-buttons .fte-confirm-yes {
+    background: #d32f2f;
+    color: #fff;
+    border-color: #d32f2f;
+}
+
+.fte-confirm-buttons .fte-confirm-yes:hover {
+    background: #b71c1c;
+}
