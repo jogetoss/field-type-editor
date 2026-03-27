@@ -3,6 +3,7 @@ var FieldTypeEditor = {
     columns: [],
     changes: {},
     tableName: '',
+    formName: '',
     dbType: 'mysql',
     allowedTypes: [],
     rowSizeData: null,
@@ -20,6 +21,7 @@ var FieldTypeEditor = {
         }
 
         this.tableName = formDef.properties.tableName;
+        this.formName = formDef.properties.name || this.tableName;
         this.changes = {};
         this.dbType = 'mysql';
         this.allowedTypes = [];
@@ -483,6 +485,7 @@ var FieldTypeEditor = {
         if (changeKeys.length === 0) return;
 
         var changesHtml = '';
+        var hasDrops = false;
         for (var i = 0; i < changeKeys.length; i++) {
             var col = changeKeys[i];
             var original = '';
@@ -493,6 +496,7 @@ var FieldTypeEditor = {
                 }
             }
             if (this.changes[col] === '__DROP__') {
+                hasDrops = true;
                 changesHtml += '<div class="fte-confirm-drop"><b>' + this.escapeHtml(col) + '</b>: DROP COLUMN (data will be permanently deleted)</div>';
             } else {
                 changesHtml += '<div>' + this.escapeHtml(col) + ': ' + this.escapeHtml(original) + ' &rarr; ' + this.escapeHtml(this.changes[col]) + '</div>';
@@ -500,33 +504,69 @@ var FieldTypeEditor = {
         }
 
         var self = this;
-        var message = '<div class="fte-confirm-changes">' + changesHtml + '</div>' +
-            '<div class="fte-confirm-warning">Warning: Changing column types may cause data loss if existing data is incompatible with the new type. This action cannot be undone.</div>';
+        var requiredName = this.formName;
+        var warningText = hasDrops
+            ? 'This will permanently delete column data and alter column types. This action <strong>CANNOT</strong> be undone.'
+            : 'Changing column types may cause data loss if existing data is incompatible with the new type. This action <strong>CANNOT</strong> be undone.';
+
+        var ackHtml = '<div class="fte-confirm-banner">Unexpected bad things will happen if you don\'t read this!</div>' +
+            '<div class="fte-confirm-body">' +
+                '<p>' + warningText + '</p>' +
+                '<div class="fte-confirm-changes">' + changesHtml + '</div>' +
+                '<div class="fte-confirm-ack">' +
+                    '<label>Please type the form name <strong>' + this.escapeHtml(requiredName) + '</strong> to proceed:</label>' +
+                    '<input type="text" class="fte-confirm-input" placeholder="' + this.escapeHtml(requiredName) + '" autocomplete="off" />' +
+                '</div>' +
+            '</div>';
 
         if (typeof UI !== 'undefined' && typeof UI.confirm === 'function') {
-            UI.confirm(message, function() {
+            UI.confirm(ackHtml, function() {
+                if ($('.fte-confirm-input').val() !== requiredName) return;
                 self.applyChanges();
             }, {
                 isHtml: true,
                 confirmButtonLabel: 'Confirm & Apply',
                 confirmButtonClass: 'dialog-btn-danger'
             });
+
+            setTimeout(function() {
+                $('.dialog-btn-danger').prop('disabled', true);
+                $('.fte-confirm-input').on('input', function() {
+                    $('.dialog-btn-danger').prop('disabled', $(this).val() !== requiredName);
+                });
+            }, 100);
         } else {
             var html = '<div class="fte-confirm-overlay">' +
                 '<div class="fte-confirm-box">' +
-                    '<h4>Confirm Column Type Changes</h4>' +
-                    message +
+                    '<div class="fte-confirm-header">' +
+                        '<h4>Confirm Column Type Changes</h4>' +
+                        '<button class="fte-confirm-close">&times;</button>' +
+                    '</div>' +
+                    ackHtml +
                     '<div class="fte-confirm-buttons">' +
                         '<button class="fte-confirm-no">Cancel</button>' +
-                        '<button class="fte-confirm-yes">Confirm &amp; Apply</button>' +
+                        '<button class="fte-confirm-yes" disabled>Confirm &amp; Apply</button>' +
                     '</div>' +
                 '</div>' +
             '</div>';
 
             $('body').append(html);
-            $('.fte-confirm-no').click(function() { $('.fte-confirm-overlay').remove(); });
+
+            function closeOverlay() { $('.fte-confirm-overlay').remove(); }
+
+            $('.fte-confirm-close').click(closeOverlay);
+            $('.fte-confirm-no').click(closeOverlay);
+            $('.fte-confirm-overlay').click(function(e) {
+                if ($(e.target).hasClass('fte-confirm-overlay')) closeOverlay();
+            });
+
+            $('.fte-confirm-input').on('input', function() {
+                $('.fte-confirm-yes').prop('disabled', $(this).val() !== requiredName);
+            });
+
             $('.fte-confirm-yes').click(function() {
-                $('.fte-confirm-overlay').remove();
+                if ($(this).prop('disabled')) return;
+                closeOverlay();
                 self.applyChanges();
             });
         }

@@ -536,14 +536,57 @@
 .fte-confirm-box {
     background: #fff;
     border-radius: 8px;
-    padding: 24px;
-    max-width: 480px;
+    max-width: 520px;
+    width: 90%;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
 }
 
-.fte-confirm-box h4 {
+.fte-confirm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+}
+
+.fte-confirm-header h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.fte-confirm-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #aaa;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+}
+
+.fte-confirm-close:hover {
+    color: #555;
+}
+
+.fte-confirm-banner {
+    background: #fff3e0;
+    color: #c0392b;
+    font-size: 13px;
+    padding: 10px 24px;
+    margin: 16px 0 0;
+    border-top: 1px solid #ffe0b2;
+    border-bottom: 1px solid #ffe0b2;
+}
+
+.fte-confirm-body {
+    padding: 16px 24px;
+}
+
+.fte-confirm-body p {
+    color: #555;
+    font-size: 13px;
     margin: 0 0 12px;
-    font-size: 15px;
 }
 
 .fte-confirm-changes {
@@ -553,7 +596,7 @@
     margin-bottom: 16px;
     font-size: 13px;
     font-family: monospace;
-    max-height: 200px;
+    max-height: 160px;
     overflow-y: auto;
     text-align: left;
 }
@@ -562,22 +605,43 @@
     padding: 3px 0;
 }
 
-.fte-confirm-warning {
-    color: #d32f2f;
-    font-size: 12px;
-    margin-bottom: 16px;
+.fte-confirm-ack {
+    margin-top: 12px;
+}
+
+.fte-confirm-ack label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #333;
+}
+
+.fte-confirm-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.fte-confirm-input:focus {
+    outline: none;
+    border-color: #999;
 }
 
 .fte-confirm-buttons {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+    padding: 0 24px 20px;
 }
 
 .fte-confirm-buttons button {
-    padding: 6px 16px;
+    padding: 8px 18px;
     border: 1px solid #ccc;
-    border-radius: 4px;
+    border-radius: 6px;
     font-size: 13px;
     cursor: pointer;
     background: #fff;
@@ -587,8 +651,16 @@
     background: #d32f2f;
     color: #fff;
     border-color: #d32f2f;
+    width: 100%;
 }
 
-.fte-confirm-buttons .fte-confirm-yes:hover {
+.fte-confirm-buttons .fte-confirm-yes:hover:not(:disabled) {
     background: #b71c1c;
+}
+
+.fte-confirm-buttons .fte-confirm-yes:disabled {
+    background: #e57373;
+    border-color: #e57373;
+    cursor: not-allowed;
+    opacity: 0.7;
 }
