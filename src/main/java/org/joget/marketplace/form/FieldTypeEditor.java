@@ -44,7 +44,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     private static final Pattern VALID_IDENTIFIER = Pattern.compile("^[a-zA-Z_][a-zA-Z0-9_]*$");
 
-    private enum DbType { MYSQL, ORACLE, MSSQL, POSTGRESQL, UNKNOWN }
+    private enum DbType {
+        MYSQL, ORACLE, MSSQL, POSTGRESQL, UNKNOWN
+    }
 
     @Override
     public String getName() {
@@ -53,7 +55,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     @Override
     public String getVersion() {
-        return "9.0.0";
+        return "9.0.1";
     }
 
     @Override
@@ -136,20 +138,32 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
     private DbType detectDbType(Connection con) {
         try {
             String p = con.getMetaData().getDatabaseProductName().toLowerCase();
-            if (p.contains("mysql") || p.contains("mariadb")) return DbType.MYSQL;
-            if (p.contains("oracle")) return DbType.ORACLE;
-            if (p.contains("microsoft sql server") || p.contains("sql server")) return DbType.MSSQL;
-            if (p.contains("postgresql") || p.contains("postgre")) return DbType.POSTGRESQL;
-        } catch (Exception ignored) {}
+            if (p.contains("mysql") || p.contains("mariadb")) {
+                return DbType.MYSQL;
+            }
+            if (p.contains("oracle")) {
+                return DbType.ORACLE;
+            }
+            if (p.contains("microsoft sql server") || p.contains("sql server")) {
+                return DbType.MSSQL;
+            }
+            if (p.contains("postgresql") || p.contains("postgre")) {
+                return DbType.POSTGRESQL;
+            }
+        } catch (Exception ignored) {
+        }
         return DbType.UNKNOWN;
     }
 
     private String quoteIdentifier(String name, DbType dbType) {
         switch (dbType) {
-            case MSSQL:      return "[" + name.replace("]", "]]") + "]";
+            case MSSQL:
+                return "[" + name.replace("]", "]]") + "]";
             case ORACLE:
-            case POSTGRESQL: return "\"" + name.replace("\"", "\"\"") + "\"";
-            default:         return "`" + name.replace("`", "``") + "`"; // MySQL / UNKNOWN
+            case POSTGRESQL:
+                return "\"" + name.replace("\"", "\"\"") + "\"";
+            default:
+                return "`" + name.replace("`", "``") + "`"; // MySQL / UNKNOWN
         }
     }
 
@@ -157,24 +171,33 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         try {
             switch (dbType) {
                 case ORACLE:
-                case POSTGRESQL: return null;
-                default: return con.getCatalog();
+                case POSTGRESQL:
+                    return null;
+                default:
+                    return con.getCatalog();
             }
-        } catch (Exception e) { return null; }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private String getSchemaParam(Connection con, DbType dbType) {
         try {
             switch (dbType) {
-                case ORACLE: return con.getMetaData().getUserName();
+                case ORACLE:
+                    return con.getMetaData().getUserName();
                 case POSTGRESQL: {
                     String s = con.getSchema();
                     return (s != null && !s.isEmpty()) ? s : "public";
                 }
-                case MSSQL: return "dbo";
-                default: return null;
+                case MSSQL:
+                    return "dbo";
+                default:
+                    return null;
             }
-        } catch (Exception e) { return null; }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Oracle stores unquoted identifiers in uppercase. */
@@ -191,7 +214,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         List<String> types = new ArrayList<>();
         switch (dbType) {
             case ORACLE:
-                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) types.add("VARCHAR2(" + s + ")");
+                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) {
+                    types.add("VARCHAR2(" + s + ")");
+                }
                 types.add("CLOB");
                 types.add("NUMBER");
                 types.add("NUMBER(10,2)");
@@ -201,8 +226,12 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 types.add("NUMBER(1)");
                 break;
             case MSSQL:
-                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) types.add("NVARCHAR(" + s + ")");
-                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) types.add("VARCHAR(" + s + ")");
+                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) {
+                    types.add("NVARCHAR(" + s + ")");
+                }
+                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) {
+                    types.add("VARCHAR(" + s + ")");
+                }
                 types.add("NVARCHAR(MAX)");
                 types.add("VARCHAR(MAX)");
                 types.add("INT");
@@ -214,7 +243,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 types.add("BIT");
                 break;
             case POSTGRESQL:
-                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) types.add("VARCHAR(" + s + ")");
+                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) {
+                    types.add("VARCHAR(" + s + ")");
+                }
                 types.add("TEXT");
                 types.add("INTEGER");
                 types.add("BIGINT");
@@ -225,7 +256,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 types.add("BOOLEAN");
                 break;
             default: // MYSQL / UNKNOWN
-                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) types.add("VARCHAR(" + s + ")");
+                for (int s : new int[]{50, 100, 255, 500, 1000, 2000}) {
+                    types.add("VARCHAR(" + s + ")");
+                }
                 types.add("TEXT");
                 types.add("MEDIUMTEXT");
                 types.add("LONGTEXT");
@@ -243,28 +276,38 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     private String buildAlterColumnSql(String quotedTable, String quotedColumn, String newType, DbType dbType) {
         switch (dbType) {
-            case ORACLE:     return "ALTER TABLE " + quotedTable + " MODIFY " + quotedColumn + " " + newType;
-            case MSSQL:      return "ALTER TABLE " + quotedTable + " ALTER COLUMN " + quotedColumn + " " + newType;
-            case POSTGRESQL: return "ALTER TABLE " + quotedTable + " ALTER COLUMN " + quotedColumn + " TYPE " + newType;
-            default:         return "ALTER TABLE " + quotedTable + " MODIFY COLUMN " + quotedColumn + " " + newType;
+            case ORACLE:
+                return "ALTER TABLE " + quotedTable + " MODIFY " + quotedColumn + " " + newType;
+            case MSSQL:
+                return "ALTER TABLE " + quotedTable + " ALTER COLUMN " + quotedColumn + " " + newType;
+            case POSTGRESQL:
+                return "ALTER TABLE " + quotedTable + " ALTER COLUMN " + quotedColumn + " TYPE " + newType;
+            default:
+                return "ALTER TABLE " + quotedTable + " MODIFY COLUMN " + quotedColumn + " " + newType;
         }
     }
 
     private String buildSampleQuery(String quotedTable, String quotedColumn, int limit, DbType dbType) {
         String notNull = quotedColumn + " IS NOT NULL AND " + quotedColumn + " != ''";
         switch (dbType) {
-            case MSSQL:  return "SELECT DISTINCT TOP " + limit + " " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull;
-            case ORACLE: return "SELECT DISTINCT " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull + " AND ROWNUM <= " + limit;
-            default:     return "SELECT DISTINCT " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull + " LIMIT " + limit;
+            case MSSQL:
+                return "SELECT DISTINCT TOP " + limit + " " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull;
+            case ORACLE:
+                return "SELECT DISTINCT " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull + " AND ROWNUM <= " + limit;
+            default:
+                return "SELECT DISTINCT " + quotedColumn + " FROM " + quotedTable + " WHERE " + notNull + " LIMIT " + limit;
         }
     }
 
     private String buildExistsQuery(String quotedTable, String quotedColumn, DbType dbType) {
         String notNull = quotedColumn + " IS NOT NULL AND " + quotedColumn + " != ''";
         switch (dbType) {
-            case MSSQL:  return "SELECT TOP 1 1 FROM " + quotedTable + " WHERE " + notNull;
-            case ORACLE: return "SELECT 1 FROM " + quotedTable + " WHERE " + notNull + " AND ROWNUM <= 1";
-            default:     return "SELECT 1 FROM " + quotedTable + " WHERE " + notNull + " LIMIT 1";
+            case MSSQL:
+                return "SELECT TOP 1 1 FROM " + quotedTable + " WHERE " + notNull;
+            case ORACLE:
+                return "SELECT 1 FROM " + quotedTable + " WHERE " + notNull + " AND ROWNUM <= 1";
+            default:
+                return "SELECT 1 FROM " + quotedTable + " WHERE " + notNull + " LIMIT 1";
         }
     }
 
@@ -329,7 +372,11 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             List<JSONObject> systemCols = new ArrayList<>();
             List<JSONObject> customCols = new ArrayList<>();
             for (JSONObject col : columnList) {
-                if (col.optBoolean("isCustom")) customCols.add(col); else systemCols.add(col);
+                if (col.optBoolean("isCustom")) {
+                    customCols.add(col);
+                } else {
+                    systemCols.add(col);
+                }
             }
             customCols.sort(Comparator.comparing(c -> c.optString("name")));
             systemCols.addAll(customCols);
@@ -338,7 +385,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             systemCols.forEach(columns::put);
 
             JSONArray allowedTypesArr = new JSONArray();
-            for (String t : getAllowedTypes(dbType)) allowedTypesArr.put(t);
+            for (String t : getAllowedTypes(dbType)) {
+                allowedTypesArr.put(t);
+            }
 
             JSONObject result = new JSONObject();
             result.put("columns", columns);
@@ -349,9 +398,74 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             response.setContentType("application/json");
             response.getWriter().write(result.toString());
         } finally {
-            if (colRs != null) try { colRs.close(); } catch (Exception ignored) {}
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (colRs != null) try {
+                colRs.close();
+            } catch (Exception ignored) {
+            }
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
+    }
+
+    private boolean isStrictModeEnabled(Connection con) {
+
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+
+            stmt = con.createStatement();
+
+            rs = stmt.executeQuery(
+                    "SELECT @@SESSION.sql_mode"
+            );
+
+            if (rs.next()) {
+
+                String sqlMode = rs.getString(1);
+
+                LogUtil.info(
+                        getClassName(),
+                        "Current SESSION SQL_MODE=[" + sqlMode + "]"
+                );
+
+                if (sqlMode == null) {
+                    return false;
+                }
+
+                sqlMode = sqlMode.toUpperCase();
+
+                return sqlMode.contains("STRICT_TRANS_TABLES")
+                        || sqlMode.contains("STRICT_ALL_TABLES");
+            }
+
+        } catch (Exception e) {
+
+            LogUtil.warn(
+                    getClassName(),
+                    "Unable to determine SQL strict mode: " + e.getMessage()
+            );
+
+        } finally {
+
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (Exception ignored) {
+                }
+            }
+
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        return false;
     }
 
     private String buildDisplayType(String typeName, int columnSize, int decimalDigits) {
@@ -360,14 +474,20 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             case "NVARCHAR":
             case "VARCHAR2":
             case "NVARCHAR2":
-                if (columnSize < 0) return typeName.toUpperCase() + "(MAX)";
+                if (columnSize < 0) {
+                    return typeName.toUpperCase() + "(MAX)";
+                }
                 return typeName.toUpperCase() + "(" + columnSize + ")";
             case "DECIMAL":
             case "NUMERIC":
                 return "DECIMAL(" + columnSize + "," + decimalDigits + ")";
             case "NUMBER": // Oracle
-                if (decimalDigits > 0) return "NUMBER(" + columnSize + "," + decimalDigits + ")";
-                if (columnSize > 0 && columnSize < 38) return "NUMBER(" + columnSize + ")";
+                if (decimalDigits > 0) {
+                    return "NUMBER(" + columnSize + "," + decimalDigits + ")";
+                }
+                if (columnSize > 0 && columnSize < 38) {
+                    return "NUMBER(" + columnSize + ")";
+                }
                 return "NUMBER";
             case "TINYINT":
                 return columnSize == 1 ? "TINYINT(1)" : "TINYINT";
@@ -424,6 +544,27 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             con = ds.getConnection();
             DbType dbType = detectDbType(con);
 
+            if (dbType == DbType.MYSQL || dbType == DbType.UNKNOWN) {
+
+                if (!isStrictModeEnabled(con)) {
+
+                    LogUtil.warn(
+                            getClassName(),
+                            "Blocked ALTER because SQL strict mode is disabled"
+                    );
+
+                    sendJsonError(
+                            response,
+                            "Database SQL strict mode is disabled. "
+                            + "Field Type Editor requires STRICT_TRANS_TABLES "
+                            + "or STRICT_ALL_TABLES to safely perform schema changes. "
+                            + "Please enable SQL strict mode and try again."
+                    );
+
+                    return;
+                }
+            }
+
             if (!getAllowedTypes(dbType).contains(newType.toUpperCase())) {
                 sendJsonError(response, "Data type not allowed: " + newType);
                 return;
@@ -444,7 +585,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 return;
             }
 
-            String quotedTable  = quoteIdentifier(fullTableName, dbType);
+            String quotedTable = quoteIdentifier(fullTableName, dbType);
             String quotedColumn = quoteIdentifier(columnName, dbType);
             String sql = buildAlterColumnSql(quotedTable, quotedColumn, newType, dbType);
             LogUtil.info(getClassName(), "Altering column: " + sql);
@@ -464,8 +605,14 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             LogUtil.error(getClassName(), e, "Failed to alter column");
             sendJsonError(response, "Failed to alter column: " + e.getMessage());
         } finally {
-            if (stmt != null) try { stmt.close(); } catch (Exception ignored) {}
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (stmt != null) try {
+                stmt.close();
+            } catch (Exception ignored) {
+            }
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -516,7 +663,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 return;
             }
 
-            String quotedTable  = quoteIdentifier(fullTableName, dbType);
+            String quotedTable = quoteIdentifier(fullTableName, dbType);
             String quotedColumn = quoteIdentifier(columnName, dbType);
             String sql = "ALTER TABLE " + quotedTable + " DROP COLUMN " + quotedColumn;
             LogUtil.info(getClassName(), "Dropping column: " + sql);
@@ -536,8 +683,14 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             LogUtil.error(getClassName(), e, "Failed to drop column");
             sendJsonError(response, "Failed to drop column: " + e.getMessage());
         } finally {
-            if (stmt != null) try { stmt.close(); } catch (Exception ignored) {}
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (stmt != null) try {
+                stmt.close();
+            } catch (Exception ignored) {
+            }
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -580,23 +733,23 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             if (dbType == DbType.MYSQL || dbType == DbType.UNKNOWN) {
                 // MySQL-specific: query INFORMATION_SCHEMA for full column type info and index info
                 rowSizeLimit = 8126;
-                String colSql = "SELECT COLUMN_NAME, COLUMN_TYPE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, " +
-                                "NUMERIC_PRECISION, NUMERIC_SCALE, COLUMN_KEY " +
-                                "FROM INFORMATION_SCHEMA.COLUMNS " +
-                                "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? " +
-                                "ORDER BY ORDINAL_POSITION";
+                String colSql = "SELECT COLUMN_NAME, COLUMN_TYPE, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, "
+                        + "NUMERIC_PRECISION, NUMERIC_SCALE, COLUMN_KEY "
+                        + "FROM INFORMATION_SCHEMA.COLUMNS "
+                        + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? "
+                        + "ORDER BY ORDINAL_POSITION";
                 PreparedStatement colStmt = con.prepareStatement(colSql);
                 colStmt.setString(1, con.getCatalog());
                 colStmt.setString(2, fullTableName);
                 ResultSet colRs = colStmt.executeQuery();
                 while (colRs.next()) {
-                    String colName      = colRs.getString("COLUMN_NAME");
-                    String columnType   = colRs.getString("COLUMN_TYPE");
-                    String dataType     = colRs.getString("DATA_TYPE");
-                    long charMaxLen     = colRs.getLong("CHARACTER_MAXIMUM_LENGTH");
+                    String colName = colRs.getString("COLUMN_NAME");
+                    String columnType = colRs.getString("COLUMN_TYPE");
+                    String dataType = colRs.getString("DATA_TYPE");
+                    long charMaxLen = colRs.getLong("CHARACTER_MAXIMUM_LENGTH");
                     int numericPrecision = colRs.getInt("NUMERIC_PRECISION");
-                    int numericScale    = colRs.getInt("NUMERIC_SCALE");
-                    String columnKey    = colRs.getString("COLUMN_KEY");
+                    int numericScale = colRs.getInt("NUMERIC_SCALE");
+                    String columnKey = colRs.getString("COLUMN_KEY");
 
                     boolean isOffPage = isOffPageType(dataType);
                     int estimatedBytes = estimateInlineBytes(dataType, charMaxLen, numericPrecision, numericScale);
@@ -625,21 +778,24 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                     ResultSet idxRs = md.getIndexInfo(catalog, schema, normalizedTable, false, true);
                     while (idxRs.next()) {
                         String idxColName = idxRs.getString("COLUMN_NAME");
-                        if (idxColName != null) indexedColumns.add(idxColName.toLowerCase());
+                        if (idxColName != null) {
+                            indexedColumns.add(idxColName.toLowerCase());
+                        }
                     }
                     idxRs.close();
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
 
                 ResultSet colRs = md.getColumns(catalog, schema, normalizedTable, null);
                 while (colRs.next()) {
-                    String colName    = colRs.getString("COLUMN_NAME");
-                    String typeName   = colRs.getString("TYPE_NAME");
-                    int columnSize    = colRs.getInt("COLUMN_SIZE");
+                    String colName = colRs.getString("COLUMN_NAME");
+                    String typeName = colRs.getString("TYPE_NAME");
+                    int columnSize = colRs.getInt("COLUMN_SIZE");
                     int decimalDigits = colRs.getInt("DECIMAL_DIGITS");
-                    boolean isCustom  = isCustomColumn(colName, dbType);
+                    boolean isCustom = isCustomColumn(colName, dbType);
 
                     int estimatedBytes = estimateNonMysqlInlineBytes(dbType, typeName, columnSize, decimalDigits);
-                    boolean isOffPage  = isNonMysqlOffPageType(dbType, typeName);
+                    boolean isOffPage = isNonMysqlOffPageType(dbType, typeName);
                     totalEstimatedBytes += estimatedBytes;
 
                     JSONObject col = new JSONObject();
@@ -660,7 +816,11 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             List<JSONObject> sysCols = new ArrayList<>();
             List<JSONObject> custCols = new ArrayList<>();
             for (JSONObject col : columnList) {
-                if (col.optBoolean("isCustom")) custCols.add(col); else sysCols.add(col);
+                if (col.optBoolean("isCustom")) {
+                    custCols.add(col);
+                } else {
+                    sysCols.add(col);
+                }
             }
             custCols.sort(Comparator.comparing(c -> c.optString("name")));
             sysCols.addAll(custCols);
@@ -673,10 +833,14 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             try {
                 ResultSet idxRs = md.getIndexInfo(catalog, schema, normalizedTable, false, false);
                 while (idxRs.next()) {
-                    if (idxRs.getShort("TYPE") == DatabaseMetaData.tableIndexStatistic) continue;
-                    String idxName   = idxRs.getString("INDEX_NAME");
-                    String idxCol    = idxRs.getString("COLUMN_NAME");
-                    if (idxName == null || idxCol == null) continue;
+                    if (idxRs.getShort("TYPE") == DatabaseMetaData.tableIndexStatistic) {
+                        continue;
+                    }
+                    String idxName = idxRs.getString("INDEX_NAME");
+                    String idxCol = idxRs.getString("COLUMN_NAME");
+                    if (idxName == null || idxCol == null) {
+                        continue;
+                    }
                     boolean nonUnique = idxRs.getBoolean("NON_UNIQUE");
                     if (!indexMap.containsKey(idxName)) {
                         JSONObject idxObj = new JSONObject();
@@ -708,44 +872,61 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             response.setContentType("application/json");
             response.getWriter().write(result.toString());
         } finally {
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
     }
 
     private boolean isOffPageType(String dataType) {
         String dt = dataType.toUpperCase();
         return dt.equals("TEXT") || dt.equals("MEDIUMTEXT") || dt.equals("LONGTEXT") || dt.equals("TINYTEXT")
-            || dt.equals("BLOB") || dt.equals("MEDIUMBLOB") || dt.equals("LONGBLOB") || dt.equals("TINYBLOB")
-            || dt.equals("JSON");
+                || dt.equals("BLOB") || dt.equals("MEDIUMBLOB") || dt.equals("LONGBLOB") || dt.equals("TINYBLOB")
+                || dt.equals("JSON");
     }
 
     private int getRowSizeLimit(DbType dbType) {
         switch (dbType) {
-            case MYSQL:      return 8126;  // InnoDB DYNAMIC, 16KB page
-            case MSSQL:      return 8060;  // 8KB page minus overhead
-            case POSTGRESQL: return 8160;  // 8KB page (TOAST for large values)
-            case ORACLE:     return 8000;  // default 8KB block, approximate
-            default:         return 8126;
+            case MYSQL:
+                return 8126;  // InnoDB DYNAMIC, 16KB page
+            case MSSQL:
+                return 8060;  // 8KB page minus overhead
+            case POSTGRESQL:
+                return 8160;  // 8KB page (TOAST for large values)
+            case ORACLE:
+                return 8000;  // default 8KB block, approximate
+            default:
+                return 8126;
         }
     }
 
     private int getIndexKeyLimit(DbType dbType) {
         switch (dbType) {
-            case MYSQL:      return 3072;  // InnoDB, 16KB page
-            case MSSQL:      return 900;   // non-clustered index key limit
-            case POSTGRESQL: return 2712;  // approx: (8KB page) / 3
-            case ORACLE:     return 6000;  // approx: 75% of default 8KB block
-            default:         return 3072;
+            case MYSQL:
+                return 3072;  // InnoDB, 16KB page
+            case MSSQL:
+                return 900;   // non-clustered index key limit
+            case POSTGRESQL:
+                return 2712;  // approx: (8KB page) / 3
+            case ORACLE:
+                return 6000;  // approx: 75% of default 8KB block
+            default:
+                return 3072;
         }
     }
 
     private boolean isNonMysqlOffPageType(DbType dbType, String typeName) {
         String tn = typeName.toUpperCase();
         switch (dbType) {
-            case ORACLE:     return tn.equals("CLOB") || tn.equals("NCLOB") || tn.equals("BLOB") || tn.equals("XMLTYPE") || tn.equals("LONG");
-            case MSSQL:      return tn.equals("TEXT") || tn.equals("NTEXT") || tn.equals("IMAGE");
-            case POSTGRESQL: return tn.equals("TEXT") || tn.equals("JSONB") || tn.equals("JSON");
-            default:         return false;
+            case ORACLE:
+                return tn.equals("CLOB") || tn.equals("NCLOB") || tn.equals("BLOB") || tn.equals("XMLTYPE") || tn.equals("LONG");
+            case MSSQL:
+                return tn.equals("TEXT") || tn.equals("NTEXT") || tn.equals("IMAGE");
+            case POSTGRESQL:
+                return tn.equals("TEXT") || tn.equals("JSONB") || tn.equals("JSON");
+            default:
+                return false;
         }
     }
 
@@ -754,56 +935,118 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         switch (dbType) {
             case ORACLE:
                 switch (tn) {
-                    case "VARCHAR2":  return columnSize + 2;
-                    case "NVARCHAR2": return columnSize * 2 + 2;
-                    case "CHAR":      return columnSize;
-                    case "NCHAR":     return columnSize * 2;
-                    case "NUMBER":    return columnSize > 0 ? (int) Math.ceil((columnSize + 1) / 2.0) + 1 : 21;
-                    case "FLOAT":     return 21;
-                    case "DATE":      return 7;
-                    case "TIMESTAMP": return 11;
-                    case "CLOB": case "NCLOB": case "BLOB": case "XMLTYPE": return 36; // LOB locator
-                    case "RAW":       return columnSize + 2;
-                    default:          return 0;
+                    case "VARCHAR2":
+                        return columnSize + 2;
+                    case "NVARCHAR2":
+                        return columnSize * 2 + 2;
+                    case "CHAR":
+                        return columnSize;
+                    case "NCHAR":
+                        return columnSize * 2;
+                    case "NUMBER":
+                        return columnSize > 0 ? (int) Math.ceil((columnSize + 1) / 2.0) + 1 : 21;
+                    case "FLOAT":
+                        return 21;
+                    case "DATE":
+                        return 7;
+                    case "TIMESTAMP":
+                        return 11;
+                    case "CLOB":
+                    case "NCLOB":
+                    case "BLOB":
+                    case "XMLTYPE":
+                        return 36; // LOB locator
+                    case "RAW":
+                        return columnSize + 2;
+                    default:
+                        return 0;
                 }
             case MSSQL:
                 switch (tn) {
-                    case "VARCHAR":   return columnSize < 0 ? 8000 : columnSize + 2;
-                    case "NVARCHAR":  return columnSize < 0 ? 8000 : columnSize * 2 + 2;
-                    case "CHAR":      return columnSize;
-                    case "NCHAR":     return columnSize * 2;
-                    case "TEXT": case "NTEXT": case "IMAGE": return 16;
-                    case "INT":       return 4;
-                    case "BIGINT":    return 8;
-                    case "SMALLINT":  return 2;
-                    case "TINYINT":   return 1;
-                    case "BIT":       return 1;
-                    case "DECIMAL": case "NUMERIC": return (int) Math.ceil(columnSize / 2.0) + 1;
-                    case "FLOAT":     return 8;
-                    case "REAL":      return 4;
-                    case "DATE":      return 3;
-                    case "DATETIME":  return 8;
-                    case "DATETIME2": return 8;
-                    case "SMALLDATETIME": return 4;
-                    case "UNIQUEIDENTIFIER": return 16;
-                    default:          return 0;
+                    case "VARCHAR":
+                        return columnSize < 0 ? 8000 : columnSize + 2;
+                    case "NVARCHAR":
+                        return columnSize < 0 ? 8000 : columnSize * 2 + 2;
+                    case "CHAR":
+                        return columnSize;
+                    case "NCHAR":
+                        return columnSize * 2;
+                    case "TEXT":
+                    case "NTEXT":
+                    case "IMAGE":
+                        return 16;
+                    case "INT":
+                        return 4;
+                    case "BIGINT":
+                        return 8;
+                    case "SMALLINT":
+                        return 2;
+                    case "TINYINT":
+                        return 1;
+                    case "BIT":
+                        return 1;
+                    case "DECIMAL":
+                    case "NUMERIC":
+                        return (int) Math.ceil(columnSize / 2.0) + 1;
+                    case "FLOAT":
+                        return 8;
+                    case "REAL":
+                        return 4;
+                    case "DATE":
+                        return 3;
+                    case "DATETIME":
+                        return 8;
+                    case "DATETIME2":
+                        return 8;
+                    case "SMALLDATETIME":
+                        return 4;
+                    case "UNIQUEIDENTIFIER":
+                        return 16;
+                    default:
+                        return 0;
                 }
             case POSTGRESQL:
                 switch (tn) {
-                    case "VARCHAR": case "BPCHAR": case "CHAR": return columnSize > 0 ? columnSize + 4 : 4;
-                    case "TEXT": case "JSON": case "JSONB":     return 20; // TOAST pointer
-                    case "INT2":                                return 2;
-                    case "INT4": case "INT": case "INTEGER":    return 4;
-                    case "INT8": case "BIGINT":                 return 8;
-                    case "FLOAT4": case "REAL":                 return 4;
-                    case "FLOAT8":                              return 8;
-                    case "NUMERIC": case "DECIMAL":             return columnSize > 0 ? (int) Math.ceil(columnSize / 2.0) + 4 : 8;
-                    case "BOOL": case "BOOLEAN":                return 1;
-                    case "DATE":                                return 4;
-                    case "TIMESTAMP": case "TIMESTAMPTZ":       return 8;
-                    case "TIME": case "TIMETZ":                 return 8;
-                    case "UUID":                                return 16;
-                    default:                                    return 0;
+                    case "VARCHAR":
+                    case "BPCHAR":
+                    case "CHAR":
+                        return columnSize > 0 ? columnSize + 4 : 4;
+                    case "TEXT":
+                    case "JSON":
+                    case "JSONB":
+                        return 20; // TOAST pointer
+                    case "INT2":
+                        return 2;
+                    case "INT4":
+                    case "INT":
+                    case "INTEGER":
+                        return 4;
+                    case "INT8":
+                    case "BIGINT":
+                        return 8;
+                    case "FLOAT4":
+                    case "REAL":
+                        return 4;
+                    case "FLOAT8":
+                        return 8;
+                    case "NUMERIC":
+                    case "DECIMAL":
+                        return columnSize > 0 ? (int) Math.ceil(columnSize / 2.0) + 4 : 8;
+                    case "BOOL":
+                    case "BOOLEAN":
+                        return 1;
+                    case "DATE":
+                        return 4;
+                    case "TIMESTAMP":
+                    case "TIMESTAMPTZ":
+                        return 8;
+                    case "TIME":
+                    case "TIMETZ":
+                        return 8;
+                    case "UUID":
+                        return 16;
+                    default:
+                        return 0;
                 }
             default:
                 return 0;
@@ -812,28 +1055,57 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     private int estimateInlineBytes(String dataType, long charMaxLen, int numericPrecision, int numericScale) {
         switch (dataType.toUpperCase()) {
-            case "VARCHAR":    return (int) Math.min(charMaxLen * 4L + 2, 65535);
-            case "CHAR":       return (int) (charMaxLen * 4);
-            case "TINYTEXT": case "TEXT": case "MEDIUMTEXT": case "LONGTEXT":
-            case "TINYBLOB": case "BLOB": case "MEDIUMBLOB": case "LONGBLOB":
-            case "JSON":       return 20; // off-page pointer in DYNAMIC row format
-            case "TINYINT":    return 1;
-            case "SMALLINT":   return 2;
-            case "MEDIUMINT":  return 3;
-            case "INT": case "INTEGER": return 4;
-            case "BIGINT":     return 8;
-            case "FLOAT":      return 4;
-            case "DOUBLE": case "REAL": return 8;
-            case "DECIMAL": case "NUMERIC": return estimateDecimalBytes(numericPrecision, numericScale);
-            case "DATE":       return 3;
-            case "DATETIME":   return 8;
-            case "TIMESTAMP":  return 4;
-            case "TIME":       return 3;
-            case "YEAR":       return 1;
-            case "BIT":        return (int) Math.ceil(numericPrecision / 8.0);
-            case "BINARY":     return (int) charMaxLen;
-            case "VARBINARY":  return (int) (charMaxLen + 2);
-            default:           return 0;
+            case "VARCHAR":
+                return (int) Math.min(charMaxLen * 4L + 2, 65535);
+            case "CHAR":
+                return (int) (charMaxLen * 4);
+            case "TINYTEXT":
+            case "TEXT":
+            case "MEDIUMTEXT":
+            case "LONGTEXT":
+            case "TINYBLOB":
+            case "BLOB":
+            case "MEDIUMBLOB":
+            case "LONGBLOB":
+            case "JSON":
+                return 20; // off-page pointer in DYNAMIC row format
+            case "TINYINT":
+                return 1;
+            case "SMALLINT":
+                return 2;
+            case "MEDIUMINT":
+                return 3;
+            case "INT":
+            case "INTEGER":
+                return 4;
+            case "BIGINT":
+                return 8;
+            case "FLOAT":
+                return 4;
+            case "DOUBLE":
+            case "REAL":
+                return 8;
+            case "DECIMAL":
+            case "NUMERIC":
+                return estimateDecimalBytes(numericPrecision, numericScale);
+            case "DATE":
+                return 3;
+            case "DATETIME":
+                return 8;
+            case "TIMESTAMP":
+                return 4;
+            case "TIME":
+                return 3;
+            case "YEAR":
+                return 1;
+            case "BIT":
+                return (int) Math.ceil(numericPrecision / 8.0);
+            case "BINARY":
+                return (int) charMaxLen;
+            case "VARBINARY":
+                return (int) (charMaxLen + 2);
+            default:
+                return 0;
         }
     }
 
@@ -844,10 +1116,18 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
     private int decimalPartBytes(int digits) {
         int full = (digits / 9) * 4;
         int rem = digits % 9;
-        if (rem == 0) return full;
-        if (rem <= 2) return full + 1;
-        if (rem <= 4) return full + 2;
-        if (rem <= 6) return full + 3;
+        if (rem == 0) {
+            return full;
+        }
+        if (rem <= 2) {
+            return full + 1;
+        }
+        if (rem <= 4) {
+            return full + 2;
+        }
+        if (rem <= 6) {
+            return full + 3;
+        }
         return full + 4;
     }
 
@@ -871,9 +1151,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         Collection<FormDefinition> allTableForms = formDefinitionDao.loadFormDefinitionByTableName(tableName);
         if (allTableForms != null) {
             for (FormDefinition fd : allTableForms) {
-                if (fd.getAppDefinition().isPublished() ||
-                        (fd.getAppDefinition().getAppId().equals(appDef.getAppId()) &&
-                         fd.getAppDefinition().getVersion().equals(appDef.getVersion()))) {
+                if (fd.getAppDefinition().isPublished()
+                        || (fd.getAppDefinition().getAppId().equals(appDef.getAppId())
+                        && fd.getAppDefinition().getVersion().equals(appDef.getVersion()))) {
                     matchingForms.add(fd);
                 }
             }
@@ -883,7 +1163,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
         for (FormDefinition formDef : matchingForms) {
             String json = formDef.getJson();
-            if (json == null || json.isEmpty()) continue;
+            if (json == null || json.isEmpty()) {
+                continue;
+            }
 
             Set<String> formColumns = new HashSet<>();
             try {
@@ -902,7 +1184,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             formRef.put("appVersion", formAppDef != null ? formAppDef.getVersion() : formDef.getAppVersion());
 
             for (String col : formColumns) {
-                if (col == null || col.isEmpty()) continue;
+                if (col == null || col.isEmpty()) {
+                    continue;
+                }
                 String dbCol = (col.startsWith(FormDataDaoImpl.FORM_PREFIX_COLUMN)
                         ? col
                         : FormDataDaoImpl.FORM_PREFIX_COLUMN + col).toLowerCase();
@@ -968,7 +1252,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         try {
             con = ds.getConnection();
             DbType dbType = detectDbType(con);
-            String quotedTable  = quoteIdentifier(fullTableName, dbType);
+            String quotedTable = quoteIdentifier(fullTableName, dbType);
             String quotedColumn = quoteIdentifier(columnName, dbType);
             String sql = buildSampleQuery(quotedTable, quotedColumn, 10, dbType);
 
@@ -980,7 +1264,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             rs.close();
             stmt.close();
         } finally {
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
 
         JSONObject result = new JSONObject();
@@ -1017,7 +1304,9 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
             for (int i = 0; i < columns.length(); i++) {
                 String colName = columns.getString(i);
-                if (!VALID_IDENTIFIER.matcher(colName).matches()) continue;
+                if (!VALID_IDENTIFIER.matcher(colName).matches()) {
+                    continue;
+                }
                 String quotedColumn = quoteIdentifier(colName, dbType);
                 String sql = buildExistsQuery(quotedTable, quotedColumn, dbType);
                 Statement stmt = con.createStatement();
@@ -1027,7 +1316,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 stmt.close();
             }
         } finally {
-            if (con != null) try { con.close(); } catch (Exception ignored) {}
+            if (con != null) try {
+                con.close();
+            } catch (Exception ignored) {
+            }
         }
 
         JSONObject result = new JSONObject();

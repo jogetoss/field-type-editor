@@ -4,7 +4,7 @@
     <groupId>org.joget.marketplace.form</groupId>
     <artifactId>field-type-editor</artifactId>
     <packaging>bundle</packaging>
-    <version>9.0.0</version>
+    <version>9.0.1</version>
     <name>field-type-editor</name>
     <url>http://www.joget.org</url>
     <build>
