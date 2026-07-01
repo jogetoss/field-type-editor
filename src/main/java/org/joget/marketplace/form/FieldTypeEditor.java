@@ -55,7 +55,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     @Override
     public String getVersion() {
-        return "9.0.1";
+        return "9.0.0";
     }
 
     @Override
