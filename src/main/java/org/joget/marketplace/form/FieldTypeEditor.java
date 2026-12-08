@@ -55,7 +55,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     @Override
     public String getVersion() {
-        return "9.0.0";
+        return "9.0.1";
     }
 
     @Override
@@ -87,8 +87,18 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         return false;
     }
 
+    // DX 9 (jakarta.servlet) signature
     @Override
     public String getHtml(HttpServletRequest request) {
+        return renderHtml(request);
+    }
+
+    // DX 8 (javax.servlet) signature: the same jar runs on both Jogets, each calls the one it declares
+    public String getHtml(javax.servlet.http.HttpServletRequest request) {
+        return renderHtml(request);
+    }
+
+    private String renderHtml(Object request) {
         PluginManager pluginManager = (PluginManager) AppUtil.getApplicationContext().getBean("pluginManager");
         Map data = new HashMap();
         data.put("plugin", this);
@@ -97,39 +107,49 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         return html;
     }
 
+    // DX 9 (jakarta.servlet) signature
     @Override
     public void webService(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        dispatch(new JakartaExchange(request, response));
+    }
+
+    // DX 8 (javax.servlet) signature
+    public void webService(javax.servlet.http.HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws ServletException, IOException {
+        dispatch(new JavaxExchange(request, response));
+    }
+
+    private void dispatch(HttpExchange x) throws IOException {
         try {
             WorkflowUserManager wum = (WorkflowUserManager) AppUtil.getApplicationContext().getBean("workflowUserManager");
             String currentUsername = WorkflowUtil.getCurrentUsername();
             if (currentUsername == null || (!wum.isCurrentUserInRole("ROLE_ADMIN") && !wum.isCurrentUserInRole("ROLE_APP_DESIGNER"))) {
-                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access denied");
+                x.sendError(403, "Access denied");
                 return;
             }
 
-            String method = request.getMethod();
-            String action = request.getParameter("action");
+            String method = x.getMethod();
+            String action = x.getParameter("action");
 
             if ("GET".equals(method) && "getColumns".equals(action)) {
-                handleGetColumns(request, response);
+                handleGetColumns(x);
             } else if ("GET".equals(method) && "getRowSizeInfo".equals(action)) {
-                handleGetRowSizeInfo(request, response);
+                handleGetRowSizeInfo(x);
             } else if ("POST".equals(method) && "alter".equals(action)) {
-                handleAlterColumn(request, response);
+                handleAlterColumn(x);
             } else if ("POST".equals(method) && "dropColumn".equals(action)) {
-                handleDropColumn(request, response);
+                handleDropColumn(x);
             } else if ("POST".equals(method) && "checkOrphanedData".equals(action)) {
-                handleCheckOrphanedData(request, response);
+                handleCheckOrphanedData(x);
             } else if ("GET".equals(method) && "sampleColumnData".equals(action)) {
-                handleSampleColumnData(request, response);
+                handleSampleColumnData(x);
             } else if ("GET".equals(method) && "getUsedColumns".equals(action)) {
-                handleGetUsedColumns(request, response);
+                handleGetUsedColumns(x);
             } else {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid action");
+                x.sendError(400, "Invalid action");
             }
         } catch (Exception e) {
             LogUtil.error(getClassName(), e, "");
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+            x.sendError(500, e.getMessage());
         }
     }
 
@@ -313,10 +333,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
     // ── Handlers ───────────────────────────────────────────────────────────────
 
-    private void handleGetColumns(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        String tableName = request.getParameter("tableName");
+    private void handleGetColumns(HttpExchange x) throws Exception {
+        String tableName = x.getParameter("tableName");
         if (tableName == null || tableName.isEmpty() || !VALID_IDENTIFIER.matcher(tableName).matches()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid table name");
+            x.sendError(400, "Invalid table name");
             return;
         }
 
@@ -342,8 +362,8 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 result.put("columns", new JSONArray());
                 result.put("tableName", fullTableName);
                 result.put("exists", false);
-                response.setContentType("application/json");
-                response.getWriter().write(result.toString());
+                x.setContentType("application/json");
+                x.getWriter().write(result.toString());
                 return;
             }
 
@@ -395,8 +415,8 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             result.put("exists", true);
             result.put("dbType", dbType.name().toLowerCase());
             result.put("allowedTypes", allowedTypesArr);
-            response.setContentType("application/json");
-            response.getWriter().write(result.toString());
+            x.setContentType("application/json");
+            x.getWriter().write(result.toString());
         } finally {
             if (colRs != null) try {
                 colRs.close();
@@ -510,10 +530,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         }
     }
 
-    private void handleAlterColumn(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    private void handleAlterColumn(HttpExchange x) throws Exception {
         StringBuilder sb = new StringBuilder();
         String line;
-        while ((line = request.getReader().readLine()) != null) {
+        while ((line = x.getReader().readLine()) != null) {
             sb.append(line);
         }
 
@@ -523,15 +543,15 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         String newType = body.getString("newType");
 
         if (!VALID_IDENTIFIER.matcher(tableName).matches()) {
-            sendJsonError(response, "Invalid table name");
+            sendJsonError(x, "Invalid table name");
             return;
         }
         if (!VALID_IDENTIFIER.matcher(columnName).matches()) {
-            sendJsonError(response, "Invalid column name");
+            sendJsonError(x, "Invalid column name");
             return;
         }
         if (!columnName.toLowerCase().startsWith(FormDataDaoImpl.FORM_PREFIX_COLUMN.toLowerCase())) {
-            sendJsonError(response, "Column cannot be altered: " + columnName);
+            sendJsonError(x, "Column cannot be altered: " + columnName);
             return;
         }
 
@@ -554,7 +574,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                     );
 
                     sendJsonError(
-                            response,
+                            x,
                             "Database SQL strict mode is disabled. "
                             + "Field Type Editor requires STRICT_TRANS_TABLES "
                             + "or STRICT_ALL_TABLES to safely perform schema changes. "
@@ -566,7 +586,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             }
 
             if (!getAllowedTypes(dbType).contains(newType.toUpperCase())) {
-                sendJsonError(response, "Data type not allowed: " + newType);
+                sendJsonError(x, "Data type not allowed: " + newType);
                 return;
             }
 
@@ -581,7 +601,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             colRs.close();
 
             if (!colExists) {
-                sendJsonError(response, "Column " + columnName + " does not exist in " + fullTableName);
+                sendJsonError(x, "Column " + columnName + " does not exist in " + fullTableName);
                 return;
             }
 
@@ -599,11 +619,11 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             JSONObject result = new JSONObject();
             result.put("success", true);
             result.put("message", "Column " + columnName + " altered to " + newType);
-            response.setContentType("application/json");
-            response.getWriter().write(result.toString());
+            x.setContentType("application/json");
+            x.getWriter().write(result.toString());
         } catch (Exception e) {
             LogUtil.error(getClassName(), e, "Failed to alter column");
-            sendJsonError(response, "Failed to alter column: " + e.getMessage());
+            sendJsonError(x, "Failed to alter column: " + e.getMessage());
         } finally {
             if (stmt != null) try {
                 stmt.close();
@@ -616,10 +636,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         }
     }
 
-    private void handleDropColumn(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    private void handleDropColumn(HttpExchange x) throws Exception {
         StringBuilder sb = new StringBuilder();
         String line;
-        while ((line = request.getReader().readLine()) != null) {
+        while ((line = x.getReader().readLine()) != null) {
             sb.append(line);
         }
 
@@ -628,15 +648,15 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         String columnName = body.getString("columnName");
 
         if (!VALID_IDENTIFIER.matcher(tableName).matches()) {
-            sendJsonError(response, "Invalid table name");
+            sendJsonError(x, "Invalid table name");
             return;
         }
         if (!VALID_IDENTIFIER.matcher(columnName).matches()) {
-            sendJsonError(response, "Invalid column name");
+            sendJsonError(x, "Invalid column name");
             return;
         }
         if (!columnName.toLowerCase().startsWith(FormDataDaoImpl.FORM_PREFIX_COLUMN.toLowerCase())) {
-            sendJsonError(response, "Column cannot be dropped: " + columnName);
+            sendJsonError(x, "Column cannot be dropped: " + columnName);
             return;
         }
 
@@ -659,7 +679,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             colRs.close();
 
             if (!colExists) {
-                sendJsonError(response, "Column " + columnName + " does not exist in " + fullTableName);
+                sendJsonError(x, "Column " + columnName + " does not exist in " + fullTableName);
                 return;
             }
 
@@ -677,11 +697,11 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             JSONObject result = new JSONObject();
             result.put("success", true);
             result.put("message", "Column " + columnName + " dropped");
-            response.setContentType("application/json");
-            response.getWriter().write(result.toString());
+            x.setContentType("application/json");
+            x.getWriter().write(result.toString());
         } catch (Exception e) {
             LogUtil.error(getClassName(), e, "Failed to drop column");
-            sendJsonError(response, "Failed to drop column: " + e.getMessage());
+            sendJsonError(x, "Failed to drop column: " + e.getMessage());
         } finally {
             if (stmt != null) try {
                 stmt.close();
@@ -694,10 +714,10 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         }
     }
 
-    private void handleGetRowSizeInfo(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        String tableName = request.getParameter("tableName");
+    private void handleGetRowSizeInfo(HttpExchange x) throws Exception {
+        String tableName = x.getParameter("tableName");
         if (tableName == null || tableName.isEmpty() || !VALID_IDENTIFIER.matcher(tableName).matches()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid table name");
+            x.sendError(400, "Invalid table name");
             return;
         }
 
@@ -721,8 +741,8 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
                 JSONObject result = new JSONObject();
                 result.put("exists", false);
                 result.put("tableName", fullTableName);
-                response.setContentType("application/json");
-                response.getWriter().write(result.toString());
+                x.setContentType("application/json");
+                x.getWriter().write(result.toString());
                 return;
             }
 
@@ -869,8 +889,8 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
             result.put("rowSizeLimit", rowSizeLimit);
             result.put("indexKeyLimit", getIndexKeyLimit(dbType));
             result.put("indexes", indexesArr);
-            response.setContentType("application/json");
-            response.getWriter().write(result.toString());
+            x.setContentType("application/json");
+            x.getWriter().write(result.toString());
         } finally {
             if (con != null) try {
                 con.close();
@@ -1131,16 +1151,16 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         return full + 4;
     }
 
-    private void handleGetUsedColumns(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        String tableName = request.getParameter("tableName");
+    private void handleGetUsedColumns(HttpExchange x) throws Exception {
+        String tableName = x.getParameter("tableName");
         if (tableName == null || tableName.isEmpty() || !VALID_IDENTIFIER.matcher(tableName).matches()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid table name");
+            x.sendError(400, "Invalid table name");
             return;
         }
 
         AppDefinition appDef = AppUtil.getCurrentAppDefinition();
         if (appDef == null) {
-            sendJsonError(response, "No app context found");
+            sendJsonError(x, "No app context found");
             return;
         }
 
@@ -1206,8 +1226,8 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         result.put("usedColumns", usedColumnsObj);
         result.put("appId", appDef.getId());
         result.put("appVersion", appDef.getVersion());
-        response.setContentType("application/json");
-        response.getWriter().write(result.toString());
+        x.setContentType("application/json");
+        x.getWriter().write(result.toString());
     }
 
     private void collectElementIds(Element element, Set<String> columnSet) {
@@ -1231,16 +1251,16 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         }
     }
 
-    private void handleSampleColumnData(HttpServletRequest request, HttpServletResponse response) throws Exception {
-        String tableName = request.getParameter("tableName");
-        String columnName = request.getParameter("column");
+    private void handleSampleColumnData(HttpExchange x) throws Exception {
+        String tableName = x.getParameter("tableName");
+        String columnName = x.getParameter("column");
 
         if (!VALID_IDENTIFIER.matcher(tableName).matches()) {
-            sendJsonError(response, "Invalid table name");
+            sendJsonError(x, "Invalid table name");
             return;
         }
         if (!VALID_IDENTIFIER.matcher(columnName).matches()) {
-            sendJsonError(response, "Invalid column name");
+            sendJsonError(x, "Invalid column name");
             return;
         }
 
@@ -1272,14 +1292,14 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
         JSONObject result = new JSONObject();
         result.put("samples", samples);
-        response.setContentType("application/json");
-        response.getWriter().write(result.toString());
+        x.setContentType("application/json");
+        x.getWriter().write(result.toString());
     }
 
-    private void handleCheckOrphanedData(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    private void handleCheckOrphanedData(HttpExchange x) throws Exception {
         StringBuilder sb = new StringBuilder();
         String line;
-        while ((line = request.getReader().readLine()) != null) {
+        while ((line = x.getReader().readLine()) != null) {
             sb.append(line);
         }
 
@@ -1288,7 +1308,7 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
         JSONArray columns = body.getJSONArray("columns");
 
         if (!VALID_IDENTIFIER.matcher(tableName).matches()) {
-            sendJsonError(response, "Invalid table name");
+            sendJsonError(x, "Invalid table name");
             return;
         }
 
@@ -1324,15 +1344,15 @@ public class FieldTypeEditor extends UiHtmlInjectorPluginAbstract implements Plu
 
         JSONObject result = new JSONObject();
         result.put("hasData", hasData);
-        response.setContentType("application/json");
-        response.getWriter().write(result.toString());
+        x.setContentType("application/json");
+        x.getWriter().write(result.toString());
     }
 
-    private void sendJsonError(HttpServletResponse response, String message) throws IOException {
+    private void sendJsonError(HttpExchange x, String message) throws IOException {
         JSONObject result = new JSONObject();
         result.put("success", false);
         result.put("message", message);
-        response.setContentType("application/json");
-        response.getWriter().write(result.toString());
+        x.setContentType("application/json");
+        x.getWriter().write(result.toString());
     }
 }

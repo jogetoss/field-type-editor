@@ -1,6 +1,6 @@
 # Description
 
-Field Type Editor is a plugin that adds a button in the form builder to allow administrators and app designers to view and change the data types of form field columns directly in the database. It supports MySQL/MariaDB, Oracle, MSSQL, and PostgreSQL. It requires Joget version 9.0 or above. 
+Field Type Editor is a plugin that adds a button in the form builder to allow administrators and app designers to view and change the data types of form field columns directly in the database. It supports MySQL/MariaDB, Oracle, MSSQL, and PostgreSQL. It works on Joget DX 8.2 and DX 9.0 or above (one jar for both: it carries both the javax.servlet and jakarta.servlet method signatures). 
 
 To setup and configure this plugin, please see the [documentation](https://kb.joget.org/jw/web/userview/jdocs/docs/marketplace/field-type-editor).
 
